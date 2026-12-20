@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarByte Energy-IT Academy – Executive Training v3.2</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-hover: #334155;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --success: #22c55e;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.6; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px; flex-wrap: wrap; gap: 15px; }
+        .brand h1 { font-size: 1.5rem; color: var(--accent); letter-spacing: -0.5px; }
+        .brand p { font-size: 0.85rem; color: var(--text-muted); }
+        .status-badge { background: rgba(56, 189, 248, 0.15); border: 1px solid var(--accent); color: var(--accent); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+        
+        .tabs { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+        .tab-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.2s; }
+        .tab-btn:hover { background: var(--bg-card-hover); color: var(--text-main); }
+        .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+        
+        .panel { display: none; }
+        .panel.active { display: block; }
+        
+        .filter-bar { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+        .filter-chip { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+        .filter-chip.active { border-color: var(--accent); color: var(--accent); background: rgba(56, 189, 248, 0.1); }
+        
+        .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+        .q-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; font-weight: 700; }
+        .q-text { font-size: 1.15rem; font-weight: 600; margin-bottom: 18px; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .opt-btn { background: var(--bg-dark); border: 1px solid var(--border); color: var(--text-main); padding: 14px 16px; border-radius: 8px; text-align: left; cursor: pointer; font-size: 0.95rem; transition: all 0.15s; }
+        .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(56, 189, 248, 0.05); }
+        .opt-btn.correct { border-color: var(--success); background: rgba(34, 197, 94, 0.15); color: #86efac; }
+        .opt-btn.wrong { border-color: var(--error); background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+        
+        .explanation { margin-top: 16px; padding: 14px; border-radius: 8px; background: rgba(15, 23, 42, 0.7); border-left: 4px solid var(--accent); font-size: 0.9rem; display: none; }
+        .explanation.show { display: block; }
+        
+        .nav-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+        .btn-primary { background: var(--accent); color: #0f172a; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+        .btn-primary:hover { background: var(--accent-hover); color: white; }
+        
+        .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 768px) { .sim-grid { grid-template-columns: 1fr; } }
+        .sim-control { margin-bottom: 15px; }
+        .sim-control label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px; }
+        .sim-control select, .sim-control input[type="range"] { width: 100%; background: var(--bg-dark); color: var(--text-main); border: 1px solid var(--border); padding: 8px; border-radius: 6px; }
+        .payload-box { background: #090d16; border: 1px solid var(--border); border-radius: 8px; padding: 16px; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.85rem; color: #38bdf8; white-space: pre-wrap; overflow-x: auto; }
+        .arch-badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; margin-bottom: 8px; background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .stat-box { background: var(--bg-card); border: 1px solid var(--border); padding: 18px; border-radius: 10px; text-align: center; }
+        .stat-val { font-size: 1.8rem; font-weight: 800; color: var(--accent); }
+        .stat-lbl { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="brand">
+            <h1>CarByte Energy-IT Academy v3.2</h1>
+            <p>Executive Transformation Training &amp; OT/IT-Architektur-Trainer (Stand: 20.12.2026)</p>
+        </div>
+        <div class="status-badge">Curriculum: 36 % (4/11 Module) | Fokus: Meilenstein 1</div>
+    </header>
+
+    <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="quiz">1. Executive Quiz (19 Fragen inkl. Fachbegriffe)</button>
+        <button type="button" class="tab-btn" data-tab="simulator">2. Live Protokoll- &amp; Architektur-Simulator</button>
+        <button type="button" class="tab-btn" data-tab="tracker">3. Lernstand &amp; Meilenstein-Check</button>
+    </div>
+
+    <!-- PANEL 1: QUIZ -->
+    <div id="panel-quiz" class="panel active">
+        <div class="filter-bar">
+            <button type="button" class="filter-chip active" data-cat="ALL">Alle Module (19 Fragen)</button>
+            <button type="button" class="filter-chip" data-cat="Fachbegriffe & Glossar">Fachbegriffe &amp; Glossar (8)</button>
+            <button type="button" class="filter-chip" data-cat="Stufe 1: Regulatorik">Stufe 1: Regulatorik (90%)</button>
+            <button type="button" class="filter-chip" data-cat="Modul 2.1: Protokolle">Modul 2.1: Protokolle</button>
+            <button type="button" class="filter-chip" data-cat="Blueprints & V2G">Blueprints 01/02 &amp; V2G</button>
+            <button type="button" class="filter-chip" data-cat="Sales & Strategie">Strategie &amp; 20er-Zielliste</button>
+        </div>
+
+        <div class="card">
+            <div class="q-meta">
+                <span id="q-category">Kategorie</span>
+                <span id="q-counter">Frage 1 / 19</span>
+            </div>
+            <div class="q-text" id="q-text">Lade Frage...</div>
+            <div class="options" id="q-options"></div>
+            <div class="explanation" id="q-explanation"></div>
+            <div class="nav-controls">
+                <span id="score-inline" style="color: var(--text-muted); font-size: 0.9rem;">Aktueller Score: 0 / 0</span>
+                <button type="button" class="btn-primary" id="btn-next">Nächste Frage &rarr;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANEL 2: SIMULATOR -->
+    <div id="panel-simulator" class="panel">
+        <div class="card">
+            <h2 style="margin-bottom: 10px; font-size: 1.2rem;">OT/IT-Protokoll- &amp; Blueprint-Simulator</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">Simuliere reale Telegramme und Sicherheitszonen aus <strong>Modul 2.1</strong>, <strong>Blueprint 01/02</strong> und <strong>One-Pager 01 (V2G)</strong>.</p>
+            
+            <div class="sim-grid">
+                <div>
+                    <div class="sim-control">
+                        <label for="sim-proto">Architektur-Szenario &amp; Protokoll wählen:</label>
+                        <select id="sim-proto">
+                            <option value="modbus">Modul 2.1: Modbus TCP / SunSpec (BESS Feldebene &rarr; Edge)</option>
+                            <option value="opcua">Modul 2.1: OPC-UA (Industrie-PLC &rarr; EMS / DMZ)</option>
+                            <option value="iec104">Blueprint 02: IEC 60870-5-104 (VNB Leitstelle &rarr; &sect; 14a / RD 2.0)</option>
+                            <option value="mqtt">Blueprint 01: MQTT over TLS (Edge Gateway &rarr; Cloud / ISO 50001)</option>
+                            <option value="v2g">One-Pager 01: ISO 15118-20 + OCPP 2.0.1 + EEBUS (V2G Flotte)</option>
+                        </select>
+                    </div>
+                    <div class="sim-control">
+                        <label for="sim-kw">Wirkleistungs-Sollwert / Steuerbefehl (<span id="val-kw">75</span> % Nennleistung):</label>
+                        <input type="range" id="sim-kw" min="0" max="100" value="75">
+                    </div>
+                    <div id="sim-arch-notes" style="background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.3); padding: 14px; border-radius: 8px; font-size: 0.88rem;"></div>
+                </div>
+                <div>
+                    <span class="arch-badge" id="sim-zone-badge">OT-Feldebene (VLAN Isoliert)</span>
+                    <div class="payload-box" id="sim-payload"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANEL 3: TRACKER -->
+    <div id="panel-tracker" class="panel">
+        <div class="stats-grid">
+            <div class="stat-box"><div class="stat-val">36 %</div><div class="stat-lbl">Curriculum Gesamt (4/11)</div></div>
+            <div class="stat-box"><div class="stat-val">90 %</div><div class="stat-lbl">Examens-Score Stufe 1</div></div>
+            <div class="stat-box"><div class="stat-val">31.12.26</div><div class="stat-lbl">Frist Meilenstein 1</div></div>
+            <div class="stat-box"><div class="stat-val">26,7 Mio. &euro;</div><div class="stat-lbl">Adressierbarer DACH-Markt</div></div>
+        </div>
+        <div class="card">
+            <h3 style="margin-bottom: 12px; color: var(--accent);">Aktiver Sprint-Fokus (Meilenstein 1)</h3>
+            <ul style="padding-left: 20px; color: var(--text-main); font-size: 0.95rem; display: flex; flex-direction: column; gap: 8px;">
+                <li><strong>Abgeschlossen:</strong> Stufe 1 komplett (Regulatorik: &sect; 14a EnWG, Redispatch 2.0, SMGW) + Stufe 2 Modul 2.1 (Modbus TCP, OPC-UA, IEC-104).</li>
+                <li><strong>N&auml;chster Schritt 1:</strong> Praxis-Check Modul 2.1 (2-Minuten-Fehleranalyse einer C&amp;I-Speicher-Architektur nach IEC 62443 / Blueprint 01).</li>
+                <li><strong>N&auml;chster Schritt 2:</strong> Modul 2.2 (MQTT, SunSpec, EEBUS + ISO 50001/EEG-Br&uuml;cke + Erstellung Architektur-Blueprint 03).</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const questions = [
+        // FACHBEGRIFFE & GLOSSAR (8 Fragen)
+        {
+            cat: "Fachbegriffe & Glossar",
+            q: "Was beschreibt in der Energiewirtschaft der Fachbegriff 'Peak Shaving' (Lastspitzenkappung)?",
+            opts: [
+                "Das vollständige Abschalten einer PV-Anlage bei negativen Börsenstrompreisen.",
+                "Das gezielte Abfangen kurzzeitiger Bezugs-Lastspitzen mithilfe eines Batteriespeichers (BESS) oder Lastmanagements, um den teuren Leistungspreis beim Netzbetreiber zu senken.",
+                "Die gesetzliche Pflicht zur Einspeisung von Blindleistung ins Höchstspannungsnetz.",
+                "Den Austausch mechanischer Ferraris-Zähler gegen analoge Wandlerzähler."
+            ],
+            ans: 1,
+            exp: "Richtig! Bei RLM-Industriekunden (ab 100.000 kWh/Jahr) bestimmt die höchste 15-Minuten-Lastspitze des Jahres den Leistungspreis. Peak Shaving kappt genau diese Spitzen."
+        },
+        {
+            cat: "Fachbegriffe & Glossar",
+            q: "Wofür steht die Abkürzung 'BESS' in der Energy-IT und Projektplanung?",
+            opts: [
+                "Bundesverband für Energie-Software und Sicherheit",
+                "Battery Energy Storage System (stationäres Batteriespeichersystem inkl. Batteriezellen, BMS und Wechselrichter)",
+                "Basiseinheit für Smart-Meter-Schnittstellen",
+                "Bidirektionales Elektro-Schnellladesystem"
+            ],
+            ans: 1,
+            exp: "Genau! BESS bezeichnet das gesamte Batteriespeichersystem (z. B. C&I-Gewerbespeicher), das über das EMS gesteuert wird."
+        },
+        {
+            cat: "Fachbegriffe & Glossar",
+            q: "Was ist der Unterschied zwischen 'OT' (Operational Technology) und 'IT' (Information Technology) im Energieumfeld?",
+            opts: [
+                "OT bezeichnet nur Cloud-Server, während IT für die Stromkabel zuständig ist.",
+                "OT umfasst die physisch-nahe Steuerungs- und Leittechnik (SPS, Wechselrichter, Schutzgeräte, SCADA) mit Fokus auf Echtzeit & Verfügbarkeit; IT umfasst Unternehmenssysteme (ERP, Cloud, BI) mit Fokus auf Vertraulichkeit & Datenverarbeitung.",
+                "OT wird ausschließlich in Privathaushalten eingesetzt, IT nur in Kraftwerken.",
+                "Es gibt keinen Unterschied – beide Begriffe bezeichnen dasselbe."
+            ],
+            ans: 1,
+            exp: "Korrekt! Die sichere Brücke zwischen OT (Verfügbarkeit/Echtzeit) und IT (Datenanalyse/Compliance) ist genau das Kern-Geschäftsfeld der CarByte Energy-IT."
+        },
+        {
+            cat: "Fachbegriffe & Glossar",
+            q: "Was bedeutet 'CLS' (Controllable Local Systems) im Zusammenhang mit dem Smart-Meter-Gateway (SMGW)?",
+            opts: [
+                "Central Logistics Server für den Zählerversand",
+                "Steuerbare lokale Systeme (z. B. Wallboxen, Wärmepumpen, PV/BESS), die über den sicheren CLS-Kommunikationskanal des SMGW (z. B. via Steuerbox) geschaltet oder gedimmt werden können.",
+                "Cloud License Service für Energiemanagement-Software",
+                "Closed Loop Storage ohne Netzanbindung"
+            ],
+            ans: 1,
+            exp: "Richtig! Über die CLS-Schnittstelle des SMGW werden Steuerbefehle (§ 14a EnWG / § 9 EEG) BSI-konform an die lokalen Anlagen übermittelt."
+        },
+        {
+            cat: "Fachbegriffe & Glossar",
+            q: "Welche Funktion übernimmt 'SunSpec' in Kombination mit Modbus TCP?",
+            opts: [
+                "Es ersetzt den Wechselrichter durch ein Cloud-Modul.",
+                "Es definiert ein herstellerübergreifendes, standardisiertes Register- und Informationsmodell (z. B. für PV-Wechselrichter und Speicher), damit nicht jedes Gerät mühsam manuell gemappt werden muss.",
+                "Es misst die Sonneneinstrahlung über Satellitendaten.",
+                "Es verschlüsselt Modbus-Telegramme nach Militärstandard."
+            ],
+            ans: 1,
+            exp: "Genau! Modbus TCP liefert nur den Transport – SunSpec sorgt dafür, dass Wirkleistung, Spannung oder Ladezustand (SoC) bei verschiedenen Herstellern an definierten Register-Modellen liegen."
+        },
+        {
+            cat: "Fachbegriffe & Glossar",
+            q: "Was versteht man unter einem 'VPP' (Virtual Power Plant / Virtuelles Kraftwerk)?",
+            opts: [
+                "Eine reine 3D-Simulation eines Kohlekraftwerks für Schulungszwecke.",
+                "Die digitale Vernetzung und zentrale Steuerung vieler dezentraler Energieanlagen (PV, Wind, BESS, Biogas, flexible Lasten) über eine Leitwarte zur gemeinsamen Vermarktung am Strommarkt (z. B. Direktvermarktung / Regelenergie).",
+                "Ein Notstromaggregat ohne Netzeinspeisung.",
+                "Ein gesetzliches Förderprogramm für Balkonkraftwerke."
+            ],
+            ans: 1,
+            exp: "Korrekt! Direktvermarkter bündeln dezentrale Anlagen in einem VPP (meist angebunden via IEC-104 oder MQTT/VPN), um sie wie ein Großkraftwerk zu steuern."
+        },
+        {
+            cat: "Fachbegriffe & Glossar",
+            q: "Welche Rolle spielt der 'MSB' (Messstellenbetreiber) im deutschen Energiemarkt?",
+            opts: [
+                "Er betreibt die Hochspannungs-Übertragungsleitungen zwischen den Bundesländern.",
+                "Er ist verantwortlich für Einbau, Betrieb, Wartung und Messwertaufbereitung der Stromzähler (mME / iMSys) sowie die Datenübermittlung an Netzbetreiber und Lieferanten.",
+                "Er legt die Börsenstrompreise an der EPEX Spot fest.",
+                "Er baut ausschließlich Offshore-Windparks."
+            ],
+            ans: 1,
+            exp: "Richtig! Man unterscheidet den grundzuständigen MSB (gMSB, meist der lokale VNB) und den wettbewerblichen MSB (wMSB)."
+        },
+        {
+            cat: "Fachbegriffe & Glossar",
+            q: "Was ist 'EEBUS' und wofür wird es im Gebäude- und Energiemanagement eingesetzt?",
+            opts: [
+                "Ein spezielles Bus-System für Elektro-Linienbusse im ÖPNV.",
+                "Ein herstellerübergreifender, IP-basierter Kommunikationsstandard (inkl. SPINE-Datenmodell), der EMS, Wallboxen, Wärmepumpen, Speicher und SMGW-Steuerboxen lokal miteinander vernetzt.",
+                "Ein Abrechnungsportal der Bundesnetzagentur.",
+                "Ein proprietäres Kabelprotokoll eines einzelnen Wechselrichter-Herstellers."
+            ],
+            ans: 1,
+            exp: "Perfekt! EEBUS (mit den Use Cases wie LPC – Limitation of Power Consumption) ist der zentrale Standard für die lokale § 14a-Steuerung im Gebäude und Gewerbe."
+        },
+
+        // MODUL 2.1: PROTOKOLLE (3 Fragen)
+        {
+            cat: "Modul 2.1: Protokolle",
+            q: "Warum darf ein Wechselrichter oder Batteriespeicher (BESS) via Modbus TCP niemals direkt über eine Portweiterleitung aus dem Internet abgefragt werden?",
+            opts: [
+                "Modbus TCP unterstützt nur maximal 16 Register pro Minute.",
+                "Modbus TCP besitzt keinerlei native Authentifizierung oder Verschlüsselung – jeder im Netzsegment kann unautorisiert Schreibbefehle senden.",
+                "Modbus TCP funktioniert technisch nur über serielle RS-485-Kabel, nicht über IP.",
+                "Das BSI verbietet Modbus TCP grundsätzlich in gewerblichen Anlagen."
+            ],
+            ans: 1,
+            exp: "Richtig! Modbus TCP ist ein unverschlüsseltes Klartext-Protokoll ohne Auth-Layer. Gemäß Blueprint 01 (IEC 62443) muss es in einem isolierten OT-VLAN gekapselt und über ein Edge-Gateway terminiert werden."
+        },
+        {
+            cat: "Modul 2.1: Protokolle",
+            q: "Welcher entscheidende Vorteil unterscheidet OPC-UA in der Industrie-OT vom klassischen Modbus TCP?",
+            opts: [
+                "OPC-UA benötigt keine IP-Adressen.",
+                "OPC-UA bietet ein objektorientiertes Informationsmodell (Semantik + Datentypen) sowie integrierte Security (X.509-Zertifikate, Verschlüsselung).",
+                "OPC-UA ist ausschließlich für die Kommunikation mit Smart-Meter-Gateways zugelassen.",
+                "OPC-UA ersetzt die physische Verkabelung zwischen Batteriezellen."
+            ],
+            ans: 1,
+            exp: "Genau: Während Modbus nur nackte Register-Nummern kennt, liefert OPC-UA selbstbeschreibende Datenmodelle plus Ende-zu-Ende-Security (Zertifikate/TLS)."
+        },
+        {
+            cat: "Modul 2.1: Protokolle",
+            q: "Wofür wird IEC 60870-5-104 in der Energy-IT primär eingesetzt?",
+            opts: [
+                "Zur lokalen Abrechnung von Ladevorgängen an AC-Wallboxen.",
+                "Als TCP/IP-basiertes Fernwirkprotokoll für Echtzeit-Meldungen und Steuerbefehle zwischen Anlagen/Umspannwerken und Netzleitstellen (VNB/ÜNB/VPP).",
+                "Zur Übertragung von PDF-Auditberichten an das ERP-System.",
+                "Als drahtloses Sensorprotokoll in der Gebäudeautomation."
+            ],
+            ans: 1,
+            exp: "Korrekt! IEC-104 ist der Standard in der Netzleittechnik (SCADA) für spontane Zustandsmeldungen (mit Zeitstempel) und Wirk-/Blindleistungsvorgaben."
+        },
+
+        // BLUEPRINTS & V2G (3 Fragen)
+        {
+            cat: "Blueprints & V2G",
+            q: "Wie verläuft die Datenrichtung gemäß Blueprint 01 (Sichere OT/IT-Segmentierung) zwischen Edge-Gateway und Cloud/EMS?",
+            opts: [
+                "Die Cloud öffnet per SSH einen direkten Tunnel in das OT-Anlagennetz.",
+                "Ausschließlich ausgehende, zertifikatsbasierte TLS-Verbindungen vom Edge-Gateway in die DMZ/Cloud – null eingehende Ports in die OT.",
+                "Unverschlüsselter UDP-Broadcast in das Firmen-WLAN.",
+                "Direkte Datenbank-Replikation vom Wechselrichter auf den ERP-Server."
+            ],
+            ans: 1,
+            exp: "Richtig! Outbound-Only via TLS (z. B. MQTT over TLS) verhindert Angriffsflächen auf die kritische OT-Feldebene."
+        },
+        {
+            cat: "Blueprints & V2G",
+            q: "Welche Priorisierungslogik gilt im lokalen EMS nach Blueprint 02 (Fernwirk- & Netzbetreiber-Anbindung)?",
+            opts: [
+                "Lokales Peak Shaving > Direktvermarkter > Netzbetreiber-Abregelung.",
+                "Netzbetreiber-Abregelung (§ 14a EnWG / Redispatch 2.0) > Direktvermarkter-Steuerung > Lokales Peak Shaving.",
+                "Direktvermarkter > Netzbetreiber > Eigenverbrauch.",
+                "Alle Signale werden gleichberechtigt gemittelt."
+            ],
+            ans: 1,
+            exp: "Exakt! Regulatorische und netzstabilisierende Vorgaben des VNB/ÜNB (§ 14a / RD 2.0) haben zwingend Vorrang vor kommerzieller Optimierung."
+        },
+        {
+            cat: "Blueprints & V2G",
+            q: "Welcher Protokoll-Stack ermöglicht laut One-Pager 01 (V2G) das bidirektionale Laden und die Einbindung in ein lokales EMS?",
+            opts: [
+                "Modbus RTU + SNMP + FTP",
+                "ISO 15118-20 (Fahrzeug <-> Wallbox) + OCPP 2.0.1 (Backend) + EEBUS (lokales EMS / SMGW-Steuerbox)",
+                "IEC-104 direkt im Elektroauto + HTTP",
+                "KNX + BACnet + SMTP"
+            ],
+            ans: 1,
+            exp: "Perfekt! ISO 15118-20 regelt die bidirektionale Kommunikation mit dem Fahrzeug, OCPP 2.0.1 das Ladepunkt-Management und EEBUS die lokale EMS-/Steuerbox-Integration."
+        },
+
+        // STUFE 1: REGULATORIK (3 Fragen)
+        {
+            cat: "Stufe 1: Regulatorik",
+            q: "Ab welcher Anlagenleistung greifen die Verpflichtungen von Redispatch 2.0 (Echtzeitdaten, Planungsdaten, Abregelbarkeit)?",
+            opts: [
+                "Ab 30 kW",
+                "Ab 100 kW",
+                "Ab 1 MW",
+                "Nur für Offshore-Windparks"
+            ],
+            ans: 1,
+            exp: "Richtig (Stufe 1 Wissen): Seit Redispatch 2.0 sind Erzeugungs- und Speicheranlagen bereits ab 100 kW einbezogen."
+        },
+        {
+            cat: "Stufe 1: Regulatorik",
+            q: "Welchen Kernmechanismus regelt § 14a EnWG für steuerbare Verbrauchseinrichtungen (z. B. Wallboxen, Wärmepumpen, Speicher > 4,2 kW)?",
+            opts: [
+                "Komplettes Abschaltverbot durch den Netzbetreiber.",
+                "Netzorientierte Dimmung bei drohender Netzüberlastung durch den VNB im Gegenzug für reduzierte Netzentgelte.",
+                "Pflicht zur Einspeisung ins Übertragungsnetz.",
+                "Steuerbefreiung für Gewerbestrom."
+            ],
+            ans: 1,
+            exp: "Korrekt! Bei Netzengpässen darf der VNB die Bezugsleistung dimmen (Mindestleistung bleibt garantiert), dafür profitiert der Betreiber von reduzierten Netzentgelten."
+        },
+        {
+            cat: "Stufe 1: Regulatorik",
+            q: "Welche technische Richtlinie des BSI definiert die Sicherheits- und Kommunikationsanforderungen für das Smart-Meter-Gateway (SMGW)?",
+            opts: [
+                "BSI TR-03109",
+                "ISO 9001",
+                "DIN VDE 0100",
+                "IEC 61850-90-5"
+            ],
+            ans: 0,
+            exp: "Richtig! BSI TR-03109 ist die zentrale Technische Richtlinie für Smart-Meter-Gateways und deren CLS-Schnittstelle."
+        },
+
+        // SALES & STRATEGIE (2 Fragen)
+        {
+            cat: "Sales & Strategie",
+            q: "Was ist laut Executive Dossier v3.0 unser 'Trojanisches Pferd' für den Einstieg bei Kunden der 20er-Zielliste?",
+            opts: [
+                "Ein 3-jähriger Outsourcing-Vertrag ohne vorherige Analyse.",
+                "Ein standardisiertes 10–15-tägiges Energy-IT Readiness Assessment (geringes Budgetrisiko, klare Roadmap als Türöffner für den MVP).",
+                "Kostenlose Hardware-Lieferung von Wechselrichtern.",
+                "Reine Verkaufsschulungen für den Einkauf."
+            ],
+            ans: 1,
+            exp: "Genau! Das Kurz-Assessment baut Vertrauen auf, deckt Compliance-/Architekturlücken auf und führt direkt zum 5- bis 6-stelligen MVP-Auftrag."
+        },
+        {
+            cat: "Sales & Strategie",
+            q: "Welche drei Mehrwerte stehen im C-Level-Pitch (Board-One-Liner) im Vordergrund statt technischer Protokolldetails?",
+            opts: [
+                "Kabellängen, Registeradressen und Baudraten.",
+                "Haftungssicherheit (Compliance), vermiedene Netzentgelte und zusätzliche Vermarktungserlöse.",
+                "Möglichst viele verschiedene Cloud-Anbieter.",
+                "Verzicht auf jegliche Sicherheitsstandards."
+            ],
+            ans: 1,
+            exp: "Richtig! Entscheider kaufen wirtschaftliche und regulatorische Ergebnisse – die Protokolle sind unser Werkzeug zur Umsetzung."
+        }
+    ];
+
+    let filtered = [...questions];
+    let currentIdx = 0;
+    let answeredCount = 0;
+    let correctCount = 0;
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            this.classList.add('active');
+            const targetId = 'panel-' + this.getAttribute('data-tab');
+            document.getElementById(targetId).classList.add('active');
+        });
+    });
+
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+        chip.addEventListener('click', function() {
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+            const cat = this.getAttribute('data-cat');
+            filtered = (cat === 'ALL') ? [...questions] : questions.filter(q => q.cat === cat);
+            currentIdx = 0;
+            renderQuestion();
+        });
+    });
+
+    function renderQuestion() {
+        const q = filtered[currentIdx];
+        document.getElementById('q-category').textContent = q.cat;
+        document.getElementById('q-counter').textContent = "Frage " + (currentIdx + 1) + " / " + filtered.length;
+        document.getElementById('q-text').textContent = q.q;
+        
+        const optDiv = document.getElementById('q-options');
+        optDiv.innerHTML = '';
+        const expDiv = document.getElementById('q-explanation');
+        expDiv.classList.remove('show');
+        expDiv.textContent = q.exp;
+
+        q.opts.forEach((opt, idx) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'opt-btn';
+            b.textContent = opt;
+            b.addEventListener('click', function() {
+                checkAnswer(idx, b);
+            });
+            optDiv.appendChild(b);
+        });
+    }
+
+    function checkAnswer(selectedIdx, btn) {
+        const q = filtered[currentIdx];
+        const allBtns = document.querySelectorAll('.opt-btn');
+        allBtns.forEach(b => b.disabled = true);
+        answeredCount++;
+        
+        if (selectedIdx === q.ans) {
+            btn.classList.add('correct');
+            correctCount++;
+        } else {
+            btn.classList.add('wrong');
+            allBtns[q.ans].classList.add('correct');
+        }
+        document.getElementById('q-explanation').classList.add('show');
+        const pct = Math.round((correctCount / answeredCount) * 100);
+        document.getElementById('score-inline').textContent = "Aktueller Score: " + correctCount + " / " + answeredCount + " (" + pct + " %)";
+    }
+
+    document.getElementById('btn-next').addEventListener('click', function() {
+        currentIdx = (currentIdx + 1) % filtered.length;
+        renderQuestion();
+    });
+
+    function updateSimulator() {
+        const proto = document.getElementById('sim-proto').value;
+        const kw = document.getElementById('sim-kw').value;
+        document.getElementById('val-kw').textContent = kw;
+        
+        const badge = document.getElementById('sim-zone-badge');
+        const payload = document.getElementById('sim-payload');
+        const notes = document.getElementById('sim-arch-notes');
+
+        if (proto === 'modbus') {
+            badge.textContent = "OT-Feldebene (Isoliertes Anlagen-VLAN | Port 502)";
+            notes.innerHTML = "<strong>Architektur-Regel (Blueprint 01):</strong> Modbus TCP / SunSpec Model 123 (Immediate Controls). Nur lokal zwischen BESS-Wechselrichter und Edge-Gateway erlaubt. Kein Routing ins IT-Netz.";
+            payload.textContent = "MBAP Header: [TxID: 0x0042 | Proto: 0x0000 | Len: 0x0006 | UnitID: 1]\nFunction Code: 0x06 (Write Single Register)\nSunSpec Model 123 -> WMaxLimPct (Reg 40232): " + (kw * 10) + " (ScaleFactor -1 = " + kw + ".0 %)\nWMaxLim_Ena (Reg 40236): 1 (Enabled)";
+        } else if (proto === 'opcua') {
+            badge.textContent = "OT <-> DMZ Übergang (Port 4840 | X.509 Mutual Auth)";
+            notes.innerHTML = "<strong>Architektur-Regel (Modul 2.1):</strong> Strukturierter Node-Zugriff mit Basic256Sha256 Sign &amp; Encrypt. Ideal für komplexe Industrie-SPSen und lokale EMS-Kopplung.";
+            payload.textContent = "Endpoint: opc.tcp://10.20.10.15:4840/CarByte/BESS_Controller\nSecurityPolicy: http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256\nMessageSecurityMode: SignAndEncrypt\nNodeId: ns=2;s=\"BESS.ActivePowerSetpointPct\" -> Value: " + kw + ".0 (Double)";
+        } else if (proto === 'iec104') {
+            badge.textContent = "Fernwirk-Zone (IPsec VPN Tunnel | Port 2404)";
+            notes.innerHTML = "<strong>Architektur-Regel (Blueprint 02):</strong> Höchste Priorität im EMS! Netzbetreiber-Abregelung (§ 14a EnWG / Redispatch 2.0) überschreibt Direktvermarktung und Peak Shaving.";
+            payload.textContent = "APCI: [Start: 0x68 | Length: 0x10 | Tx: 14 | Rx: 12]\nASDU TypeID: 50 (C_SE_NC_1 - Set-point command, short floating point)\nCOT: 6 (Activation) | Common Address (CASDU): 4711\nIOA: 10025 (P_Soll_VNB_Override) -> Value: " + kw + ".0 % | Timestamp: CP56Time2a";
+        } else if (proto === 'mqtt') {
+            badge.textContent = "Edge -> Cloud / IT (Port 8883 | Outbound TLS 1.3)";
+            notes.innerHTML = "<strong>Architektur-Regel (Blueprint 01):</strong> Ausgehende Verbindung vom Edge-Gateway zum Broker. Liefert ISO 50001 Energiedaten und Monitoring-Telemetrie rückwirkungsfrei an die IT.";
+            payload.textContent = "Topic: carbyte/site-bs-01/bess/telemetry/setpoint\nQoS: 1 (At least once) | TLS: 1.3 (Client-Cert Verified)\nPayload (JSON):\n{\n  \"ts\": \"2026-12-20T23:57:00Z\",\n  \"p_limit_pct\": " + kw + ",\n  \"source_priority\": \"VNB_RD2_ACTIVE\",\n  \"iso50001_audit\": true\n}";
+        } else if (proto === 'v2g') {
+            badge.textContent = "Ladeinfrastruktur / EMS (ISO 15118-20 + OCPP 2.0.1 + EEBUS)";
+            notes.innerHTML = "<strong>Architektur-Regel (One-Pager 01):</strong> E-Flotte agiert als virtueller Gewerbespeicher. EEBUS koppelt das lokale EMS an die SMGW-Steuerbox (§ 14a EnWG).";
+            const kwVal = (kw * 0.22).toFixed(1);
+            payload.textContent = "1. EMS <-> SMGW-Steuerbox (EEBUS SPINE / LPC): MaxConsumptionLimit = " + kw + " %\n2. EMS <-> CSMS (OCPP 2.0.1 SetChargingProfile): chargingRateUnit = W, limit = " + kwVal + " kW\n3. EVSE <-> EV (ISO 15118-20 BPT): Dynamic AC/DC Bidirectional PowerTransferMode = Active";
+        }
+    }
+
+    document.getElementById('sim-proto').addEventListener('change', updateSimulator);
+    document.getElementById('sim-kw').addEventListener('input', updateSimulator);
+
+    renderQuestion();
+    updateSimulator();
+});
+</script>
+</body>
+</html>
